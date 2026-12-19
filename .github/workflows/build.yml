@@ -4,6 +4,8 @@ name: Build SL3000 Firmware
 on:
   workflow_dispatch:
   push:
+    branches:
+      - '25.12'
     tags:
       - 'v*'
 
