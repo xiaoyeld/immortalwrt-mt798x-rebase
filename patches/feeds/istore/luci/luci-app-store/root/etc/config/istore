@@ -1,0 +1,20 @@
+config istore 'istore'
+#    option hide_docker '0'
+#    option ignore_arch '0'
+#    option last_path '/mnt/nvme'
+#    option channel 'istore'
+#    option super_arch 'x86_64'
+#    option super_arch 'aarch64'
+#    option ipv4 '0'
+#
+# === 114G 数据盘挂载模板 (设备名方式, 不用 UUID) ===
+# 设备: /dev/sd1  文件系统: btrfs (约 114G)
+# 系统盘已占 / 和 /overlay, 数据盘请用独立挂载点 /mmt/sd1, 勿用这两个。
+# 在 /etc/config/fstab 填入:
+#   config mount
+#       option target '/mmt/sd1'
+#       option device '/dev/sd1'
+#       option fstype 'btrfs'
+#       option options 'rw,noatime'
+#       option enabled '1'
+# 然后 /etc/init.d/fstab restart。iStore 里该盘会显示为 "数据盘 (/mmt/sd1)"。

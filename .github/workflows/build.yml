@@ -1,0 +1,98 @@
+name: Build SL3000 Firmware
+
+# 触发方式：手动（Actions 页点 Run workflow），也可 push tag 触发
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 300
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential clang flex bison g++ gawk gcc-multilib g++-multilib \
+            gettext git libncurses5-dev libssl-dev python3 distutils file \
+            libelf-dev zlib1g-dev unzip rsync liblzma-dev cmake wget curl \
+            python3-pip ccache patchelf
+          # 生成 BTF 需要的 pahole（较新 Ubuntu 直接装）
+          sudo apt-get install -y --no-install-recommends dwarves || true
+
+      - name: Maximize build space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+          sudo rm -rf /usr/local/share/boost /usr/share/swift /opt/hostedtoolcache
+          df -h .
+
+      - name: Apply custom patches (feeds config / version / dts / defconfig)
+        run: |
+          bash apply-before-feeds.sh
+
+      - name: Update and install feeds
+        run: |
+          ./scripts/feeds update -a
+          ./scripts/feeds install -a
+
+      - name: Apply source patches (LuCI / iStore / dockerman / network)
+        run: |
+          bash apply-after-feeds.sh
+
+      - name: Prepare .config
+        run: |
+          cp defconfig/mt7981-sl3000.config .config
+          make defconfig
+
+      - name: Pre-patch iStore UI frontend JS
+        # istore-ui 是编译时下载的，先在 luci-app-store prepare 阶段触发解压，
+        # 再替换前端 index.js，随后完整编译时不会再覆盖（stamp 已存在）。
+        run: |
+          make package/feeds/istore/luci-app-store/prepare V=s download=1 || true
+          bash patch-istore-ui.sh
+
+      - name: Build firmware
+        run: |
+          make -j$(nproc) V=s 2>&1 | tee build.log
+
+      - name: Collect firmware
+        id: collect
+        run: |
+          mkdir -p artifacts
+          find bin/targets/mediatek/filogic -type f \
+            \( -name '*sl_3000*.bin' -o -name '*sl-3000*.bin' -o \
+               -name '*sysupgrade*.bin' -o -name '*sysupgrade*.tar.gz' \
+            \) \
+            -exec cp -v {} artifacts/ \; 2>/dev/null || true
+          echo "---- artifacts ----"
+          ls -lh artifacts/
+          echo "count=$(find artifacts -type f | wc -l)" >> $GITHUB_OUTPUT
+
+      - name: Upload firmware artifact
+        if: steps.collect.outputs.count != '0'
+        uses: actions/upload-artifact@v4
+        with:
+          name: SL3000-firmware
+          path: artifacts/*
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Upload build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+          if-no-files-found: ignore
