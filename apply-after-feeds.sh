@@ -7,6 +7,14 @@ KIT="$(cd "$(dirname "$0")" && pwd)"
 
 echo "==> [after-feeds] ROOT=$ROOT KIT=$KIT"
 
+# 两个较大的上游文件用 gzip+base64 存放，先在补丁镜像里还原
+mkdir -p "$KIT/patches/feeds/istore/luci/luci-app-store/luasrc/controller"
+base64 -d "$KIT/patches/_encoded/store.lua.gz.b64" | gunzip -c \
+  > "$KIT/patches/feeds/istore/luci/luci-app-store/luasrc/controller/store.lua"
+mkdir -p "$KIT/patches/feeds/luci/applications/luci-app-dockerman/htdocs/luci-static/resources/dockerman"
+base64 -d "$KIT/patches/_encoded/common.js.gz.b64" | gunzip -c \
+  > "$KIT/patches/feeds/luci/applications/luci-app-dockerman/htdocs/luci-static/resources/dockerman/common.js"
+
 # 整目录镜像覆盖 feeds 下所有定制文件
 cp -rf "$KIT/patches/feeds/." "$ROOT/feeds/"
 
