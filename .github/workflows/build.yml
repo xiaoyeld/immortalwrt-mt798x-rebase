@@ -28,7 +28,8 @@ jobs:
             build-essential clang flex bison g++ gawk gcc-multilib g++-multilib \
             gettext git libncurses5-dev libssl-dev python3 python3-distutils file \
             libelf-dev zlib1g-dev unzip rsync liblzma-dev cmake wget curl \
-            python3-pip ccache patchelf
+            python3-pip ccache patchelf llvm libbpf-dev libclang-dev \
+            pkg-config zstd bzip2 perl
           # 生成 BTF 需要的 pahole（较新 Ubuntu 直接装）
           sudo apt-get install -y --no-install-recommends dwarves || true
 
@@ -46,6 +47,11 @@ jobs:
         run: |
           ./scripts/feeds update -a
           ./scripts/feeds install -a
+
+      - name: Prepare honk source and Rust toolchains
+        # honk (eBPF 透明代理) 源码不在 feed 里，需 clone + rust 双工具链 + bpf-linker
+        run: |
+          bash prepare-honk.sh
 
       - name: Apply source patches (LuCI / iStore / dockerman / network)
         run: |
