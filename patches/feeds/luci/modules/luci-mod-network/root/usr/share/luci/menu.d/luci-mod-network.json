@@ -61,11 +61,10 @@
 
 	"admin/network/routes": {
 		"title": "Routing",
-		"title_hide": true,
 		"order": 30,
 		"action": {
-			"type": "alias",
-			"path": "admin/network/dhcp"
+			"type": "view",
+			"path": "network/routes"
 		},
 		"depends": {
 			"acl": [ "luci-mod-network-config" ]
@@ -73,11 +72,11 @@
 	},
 
 	"admin/network/dhcp": {
-		"title": "DHCP / DNS",
+		"title": "DHCP",
 		"order": 40,
 		"action": {
 			"type": "view",
-			"path": "network/dhcpdns"
+			"path": "network/dhcp"
 		},
 		"depends": {
 			"acl": [ "luci-mod-network-dhcp" ],
@@ -90,12 +89,11 @@
 	},
 
 	"admin/network/dns": {
-		"title": "DHCP / DNS",
-		"title_hide": true,
+		"title": "DNS",
 		"order": 45,
 		"action": {
-			"type": "alias",
-			"path": "admin/network/dhcp"
+			"type": "view",
+			"path": "network/dns"
 		},
 		"depends": {
 			"acl": [ "luci-mod-network-dns" ],
