@@ -42,7 +42,7 @@
 	},
 
 	"admin/nas": {
-		"title": "nas",
+		"title": "NAS",
 		"order": 40,
 		"action": {
 			"type": "firstchild",
