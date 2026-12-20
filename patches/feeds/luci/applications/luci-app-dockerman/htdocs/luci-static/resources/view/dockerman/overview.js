@@ -114,13 +114,25 @@ return dm2.dv.extend({
 	},
 
 	handleAction(name, action, ev) {
+		/* 即时反馈：点击后按钮立刻显示“执行中…”，避免看起来像没生效 */
+		const btn = ev && ev.currentTarget;
+		const oldLabel = btn ? btn.textContent : null;
+		if (btn) {
+			btn.disabled = true;
+			btn.textContent = _('执行中…');
+		}
 		return dm2.callRcInit(name, action).then(function(ret) {
 			if (ret)
 				throw _('Command failed');
 
+			L.ui.addTimeLimitedNotification(null, E('p', _('已执行 /etc/init.d/%s %s，正在刷新…').format(name, action)), 3000, 'success');
 			window.setTimeout(() => location.reload(), 1500);
 			return true;
 		}).catch(function(e) {
+			if (btn) {
+				btn.disabled = false;
+				btn.textContent = oldLabel;
+			}
 			L.ui.addTimeLimitedNotification(null, E('p', _('Failed to execute "/etc/init.d/%s %s" action: %s').format(name, action, e)), 5000, 'warning');
 		});
 	},
@@ -217,14 +229,17 @@ return dm2.dv.extend({
 			_('Docker overview with live disk usage monitor.'),
 		]));
 
-		/* Start / Restart / Stop controls */
+		/* Daemon controls: 运行中 => 停止 + 重新启动；未运行 => 启动
+		   三个按钮都走真实的 rc.init，对应 /etc/init.d/dockerd <action>。 */
 		if (isLocal) {
+			const ctrlBtns = running ? [
+				E('button', { 'class': 'btn cbi-button-action negative', 'click': (ev) => this.handleAction('dockerd', 'stop', ev) }, _('停止')),
+				E('button', { 'class': 'btn cbi-button-action', 'click': (ev) => this.handleAction('dockerd', 'restart', ev) }, _('重新启动'))
+			] : [
+				E('button', { 'class': 'btn cbi-button-action positive', 'click': (ev) => this.handleAction('dockerd', 'start', ev) }, _('启动'))
+			];
 			mainContainer.appendChild(E('div', { 'class': 'cbi-section' }, [
-				E('div', { 'style': 'display: flex; gap: 5px; flex-wrap: wrap;' }, [
-					E('button', { 'class': 'btn cbi-button-action positive', 'click': () => this.handleAction('dockerd', 'start') }, _('Start')),
-					E('button', { 'class': 'btn cbi-button-action neutral', 'click': () => this.handleAction('dockerd', 'restart') }, _('Restart')),
-					E('button', { 'class': 'btn cbi-button-action negative', 'click': () => this.handleAction('dockerd', 'stop') }, _('Stop')),
-				])
+				E('div', { 'style': 'display: flex; gap: 5px; flex-wrap: wrap;' }, ctrlBtns)
 			]));
 		}
 
@@ -249,7 +264,7 @@ return dm2.dv.extend({
 				E('button', {
 					'class': 'btn cbi-button-action positive',
 					'click': () => this.runDockerCli()
-				}, _('运行')),
+					}, _('运行')),
 			]),
 			cliOutput,
 		]));
