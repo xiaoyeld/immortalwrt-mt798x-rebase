@@ -114,26 +114,68 @@ return dm2.dv.extend({
 	},
 
 	handleAction(name, action, ev) {
-		/* 即时反馈：点击后按钮立刻显示“执行中…”，避免看起来像没生效 */
+		/* 明确反馈：按钮实时显示已等待秒数，30s 硬超时，成功/失败/超时各有明确提示 */
 		const btn = ev && ev.currentTarget;
 		const oldLabel = btn ? btn.textContent : null;
-		if (btn) {
-			btn.disabled = true;
-			btn.textContent = _('执行中…');
-		}
-		return dm2.callRcInit(name, action).then(function(ret) {
-			if (ret)
-				throw _('Command failed');
+		const TIMEOUT_MS = 30000;
+		const start = Date.now();
+		let tick = null, timer = null, settled = false;
 
-			L.ui.addTimeLimitedNotification(null, E('p', _('已执行 /etc/init.d/%s %s，正在刷新…').format(name, action)), 3000, 'success');
-			window.setTimeout(() => location.reload(), 1500);
+		const restore = () => {
+			if (tick)   { window.clearInterval(tick); tick = null; }
+			if (timer)  { window.clearTimeout(timer); timer = null; }
+			if (btn)    { btn.disabled = false; btn.textContent = oldLabel; }
+		};
+
+		if (btn) { btn.disabled = true; btn.textContent = _('执行中 0s…'); }
+		/* 每秒刷新等待秒数，用户能清楚看到执行到哪一秒 */
+		tick = window.setInterval(() => {
+			const s = Math.floor((Date.now() - start) / 1000);
+			if (btn) btn.textContent = _('执行中 %ds…').format(s);
+		}, 1000);
+		/* 硬超时保护：避免按钮永久停在“执行中”，给出明确结束反馈 */
+		timer = window.setTimeout(() => {
+			if (settled) return;
+			settled = true;
+			restore();
+			L.ui.addTimeLimitedNotification(null, E('p',
+				_('执行超时：/etc/init.d/%s %s 超过 %ds 仍未返回，请检查 dockerd 状态。').format(name, action, TIMEOUT_MS / 1000)),
+				8000, 'warning');
+		}, TIMEOUT_MS);
+
+		return dm2.callRcInit(name, action).then(function(ret) {
+			if (settled) return false;
+			settled = true;
+			const secs = ((Date.now() - start) / 1000).toFixed(1);
+			restore();
+			if (ret) {
+				L.ui.addTimeLimitedNotification(null, E('p',
+					_('命令失败：/etc/init.d/%s %s（耗时 %ss）').format(name, action, secs)),
+					6000, 'warning');
+				return false;
+			}
+			L.ui.addTimeLimitedNotification(null, E('p',
+				_('已完成：/etc/init.d/%s %s（耗时 %ss），正在刷新…').format(name, action, secs)),
+				4000, 'success');
+			window.setTimeout(() => location.reload(), 1200);
 			return true;
 		}).catch(function(e) {
-			if (btn) {
-				btn.disabled = false;
-				btn.textContent = oldLabel;
+			if (settled) return false;
+			settled = true;
+			restore();
+			const secs = ((Date.now() - start) / 1000).toFixed(1);
+			/* restart/start 时 dockerd 会短暂重启导致 socket 断开，属预期：提示后延时刷新 */
+			if (action === 'restart' || action === 'start') {
+				L.ui.addTimeLimitedNotification(null, E('p',
+					_('命令已发出：dockerd 正在重启，页面稍后自动刷新（耗时 %ss）。').format(secs)),
+					5000, 'success');
+				window.setTimeout(() => location.reload(), 3000);
+			} else {
+				L.ui.addTimeLimitedNotification(null, E('p',
+					_('执行失败：/etc/init.d/%s %s（耗时 %ss）：%s').format(name, action, secs, e)),
+					6000, 'warning');
 			}
-			L.ui.addTimeLimitedNotification(null, E('p', _('Failed to execute "/etc/init.d/%s %s" action: %s').format(name, action, e)), 5000, 'warning');
+			return false;
 		});
 	},
 
