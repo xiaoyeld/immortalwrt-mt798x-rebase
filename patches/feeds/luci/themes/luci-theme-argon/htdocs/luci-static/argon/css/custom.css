@@ -1,0 +1,163 @@
+/*
+ * SL3000 custom UI tweaks for luci-theme-argon
+ *
+ * 1. Left sidebar: flat text-only menu; only the "docker" entry keeps its
+ *    whale icon (docker.svg) and the room for it.
+ * 2. Secondary navigation (#tabmenu): rendered as a vertical text tab column
+ *    on the left side of the content instead of a horizontal/right aligned bar.
+ * 3. Docker containers page: text action buttons grouped next to the top
+ *    (prune) button and next to the bottom "create" button; clicking a table
+ *    row selects the container those buttons operate on.
+ */
+
+/* ---------- 1. text-only main menu ---------- */
+.main-left .nav > li > a:first-child {
+  padding-left: 1.1rem;
+}
+.main-left .nav > li > a:first-child.menu-with-icon {
+  padding-left: 2.5rem;
+}
+
+/* ---------- 2. vertical text tabs ---------- */
+.main-right > #maincontent > .container.has-tabs {
+  display: grid;
+  grid-template-columns: 10.5rem minmax(0, 1fr);
+  column-gap: var(--section-gap, 1rem);
+  align-items: start;
+}
+.main-right > #maincontent > .container.has-tabs > #tabmenu {
+  grid-column: 1;
+  grid-row: 1 / span 50;
+  position: sticky;
+  top: 1rem;
+  display: block;
+  align-self: start;
+  padding: 0.75rem 0.5rem;
+  background: var(--surface-panel, #fff);
+  border-radius: var(--radius-card, 0.75rem);
+  box-shadow: var(--section-shadow, 0 1px 4px rgba(20, 40, 80, 0.08));
+  overflow: visible;
+}
+.main-right > #maincontent > .container.has-tabs > :not(#tabmenu) {
+  grid-column: 2;
+  min-width: 0;
+}
+#tabmenu .tabmenu-title {
+  padding: 0.35rem 0.75rem 0.6rem;
+  font-size: 0.75rem;
+  color: var(--text-muted, #8a94a6);
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+}
+#tabmenu ul.tabs {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.15rem;
+  min-width: 0;
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+  white-space: normal;
+}
+#tabmenu ul.tabs > li {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0.4rem;
+  font-size: 0.875rem;
+  background: transparent;
+  cursor: pointer;
+}
+#tabmenu ul.tabs > li > a {
+  display: block;
+  padding: 0.5rem 0.75rem;
+  border-left: 0.1875rem solid transparent;
+  border-radius: 0.35rem;
+  color: var(--menu-color, #5d687a);
+  text-decoration: none;
+  font-size: 0.875rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#tabmenu ul.tabs > li:hover {
+  background: rgba(59, 125, 233, 0.06);
+  border-bottom-color: transparent;
+}
+#tabmenu ul.tabs > li:hover > a {
+  color: var(--link-color, #2b74d9);
+}
+#tabmenu ul.tabs > li.active {
+  background: rgba(59, 125, 233, 0.1);
+  border-bottom: 0;
+  margin-bottom: 0;
+}
+#tabmenu ul.tabs > li.active > a {
+  color: var(--link-color, #2b74d9);
+  font-weight: 600;
+  border-left-color: var(--link-color, #2b74d9);
+}
+
+@media screen and (max-width: 768px) {
+  .main-right > #maincontent > .container.has-tabs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .main-right > #maincontent > .container.has-tabs > #tabmenu {
+    grid-column: 1;
+    grid-row: auto;
+    position: static;
+  }
+  .main-right > #maincontent > .container.has-tabs > :not(#tabmenu) {
+    grid-column: 1;
+  }
+}
+
+/* ---------- 3. docker containers action buttons ---------- */
+#cbi-json-prune .cbi-section-table td {
+  text-align: center;
+}
+#cbi-json-prune .dm-action-bar {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: 0.5rem;
+  vertical-align: middle;
+}
+#cbi-json-prune output {
+  display: inline-block;
+  vertical-align: middle;
+}
+#cbi-json-prune .dm-action-bar .btn,
+#cbi-json-container .dm-create-bar .btn {
+  border-radius: 0.35rem;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.8125rem;
+  line-height: 1.2;
+}
+#cbi-json-container .cbi-section-create.dm-create-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+#cbi-json-container tbody tr.cbi-section-table-row.dm-selectable {
+  cursor: pointer;
+}
+#cbi-json-container tbody tr.cbi-section-table-row.dm-selected > td {
+  background: rgba(59, 125, 233, 0.08);
+}
+#cbi-json-container tbody tr.cbi-section-table-row.dm-selected > td:first-child {
+  box-shadow: inset 0.1875rem 0 0 var(--link-color, #2b74d9);
+}
+
+/* Rows no longer carry action buttons; hide the leftover actions column
+   (header/footer cells) so the container table columns stay aligned. */
+#cbi-json-container .cbi-section-table .cbi-section-actions {
+  display: none;
+}
