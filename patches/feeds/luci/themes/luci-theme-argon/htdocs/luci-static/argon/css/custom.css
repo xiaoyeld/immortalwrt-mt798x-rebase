@@ -21,7 +21,7 @@
 /* ---------- 2. vertical text tabs ---------- */
 .main-right > #maincontent > .container.has-tabs {
   display: grid;
-  grid-template-columns: 10.5rem minmax(0, 1fr);
+  grid-template-columns: 12.5rem minmax(0, 1fr);
   column-gap: var(--section-gap, 1rem);
   align-items: start;
 }
@@ -44,7 +44,7 @@
 }
 #tabmenu .tabmenu-title {
   padding: 0.35rem 0.75rem 0.6rem;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   color: var(--text-muted, #8a94a6);
   letter-spacing: 0.04em;
   line-height: 1.2;
@@ -68,18 +68,18 @@
   padding: 0;
   border: 0;
   border-radius: 0.4rem;
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   background: transparent;
   cursor: pointer;
 }
 #tabmenu ul.tabs > li > a {
   display: block;
-  padding: 0.5rem 0.75rem;
+  padding: 0.6rem 0.9rem;
   border-left: 0.1875rem solid transparent;
   border-radius: 0.35rem;
   color: var(--menu-color, #5d687a);
   text-decoration: none;
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -136,8 +136,8 @@
 #cbi-json-prune .dm-action-bar .btn,
 #cbi-json-container .dm-create-bar .btn {
   border-radius: 0.35rem;
-  padding: 0.45rem 0.85rem;
-  font-size: 0.8125rem;
+  padding: 0.55rem 1.05rem;
+  font-size: 0.875rem;
   line-height: 1.2;
 }
 #cbi-json-container .cbi-section-create.dm-create-bar {
@@ -160,4 +160,34 @@
    (header/footer cells) so the container table columns stay aligned. */
 #cbi-json-container .cbi-section-table .cbi-section-actions {
   display: none;
+}
+
+/* Larger summary text in the container table footer (总数 / 运行中 / 已暂停 / 已停止) */
+#cbi-json-container .cbi-section-table tfoot.cbi-section-tfoot td {
+  padding-top: 0.8rem;
+  padding-bottom: 0.8rem;
+  font-size: 0.9375rem;
+  line-height: 1.8;
+}
+#cbi-json-container .cbi-section-table tfoot.cbi-section-tfoot td:first-child {
+  font-size: 1rem;
+  font-weight: 600;
+}
+#cbi-json-container .cbi-section-table tbody td {
+  font-size: 0.9rem;
+}
+
+/* "操作输出": keep the output console compact so it does not take over the page */
+#inspect-output-text {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 40rem;
+  height: 9rem;
+  min-height: 6rem;
+  max-height: 18rem;
+  padding: 0.6rem 0.75rem;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  resize: vertical;
 }
