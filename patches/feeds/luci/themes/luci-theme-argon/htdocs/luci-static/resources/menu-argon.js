@@ -247,26 +247,10 @@ return baseclass.extend({
 	 * @param {Object} tree - Menu tree structure from LuCI
 	 */
 	render: function (tree) {
-		var node = tree;
-		var url = '';
-
-		this.renderModeMenu(node);
-
-		// Render the section's sub pages as a vertical text tab column.
-		// `dispatchpath` looks like [ "admin", "docker", "containers" ]:
-		// walk only two levels to get the section node (e.g. "docker") and
-		// list its child pages (overview, configuration, containers, ...).
-		if (L.env.dispatchpath.length >= 3) {
-			for (var i = 0; i < 2 && node; i++) {
-				// A cached menu can predate the current page's route.
-				node = node.children ? node.children[L.env.dispatchpath[i]] : null;
-				url = url + (url ? '/' : '') + L.env.dispatchpath[i];
-			}
-
-			if (node) {
-				this.renderTabMenu(node, url);
-			}
-		}
+		// Sidebar only: the section sub pages are rendered as the original
+		// vertical accordion (ul.slide-menu) directly underneath their parent
+		// entry (e.g. docker), not as a separate #tabmenu bar.
+		this.renderModeMenu(tree);
 	},
 
 	/**
@@ -347,9 +331,8 @@ return baseclass.extend({
 		var menuContainer = E('ul', { 'class': level ? 'slide-menu' : 'nav' });
 		var children = ui.menu.getChildren(tree);
 
-		// Only render the top-level entry list as a flat text menu.
-		// Section children are shown as a vertical text tab column in #tabmenu.
-		if (children.length === 0 || currentLevel > 1) {
+		// Don't render empty menus or menus deeper than 2 levels
+		if (children.length === 0 || currentLevel > 2) {
 			return E([]);
 		}
 
@@ -360,23 +343,32 @@ return baseclass.extend({
 				(L.env.dispatchpath[currentLevel] === child.name) && 
 				(L.env.dispatchpath[currentLevel - 1] === tree.name)
 			);
-
-			// Text-only menu: keep the small docker whale icon for the docker entry.
-			var label = [ _(child.title) ];
-			var linkClass = isActive ? 'food active' : 'food';
-			if (child.name === 'docker') {
-				label.unshift(this.renderMenuIcon(child.name));
-				linkClass += ' menu-with-icon';
+			
+			// Recursively render submenu
+			var submenu = this.renderMainMenu(child, url + '/' + child.name, currentLevel);
+			var hasChildren = submenu.children.length > 0;
+			
+			// Determine CSS classes based on state
+			var slideClass = hasChildren ? 'slide' : null;
+			var menuClass = hasChildren ? 'menu' : 'food';
+			
+			if (isActive) {
+				menuContainer.classList.add('active');
+				slideClass += " active";
+				menuClass += " active";
 			}
 
-			var menuItem = E('li', { 'class': isActive ? 'active' : null }, [
+			// Create menu item with link and submenu
+			var menuItem = E('li', { 'class': slideClass }, [
 				E('a', {
 					'href': L.url(url, child.name),
-					'class': linkClass,
+					'click': (currentLevel === 1) ? ui.createHandlerFn(this, 'handleMenuExpand') : null,
+					'class': menuClass,
 					'data-title': child.title.replace(/ /g, "_"), // More robust space replacement
-				}, label)
+				}, currentLevel === 1 ? [this.renderMenuIcon(child.name), _(child.title)] : [_(child.title)]),
+				submenu
 			]);
-
+			
 			menuContainer.appendChild(menuItem);
 		}
 
@@ -429,29 +421,15 @@ return baseclass.extend({
 		var activeNode = null;
 
 		// Don't render empty tab menus
-		if (!container || children.length === 0) {
+		if (children.length === 0) {
 			return E([]);
 		}
 
-		// Section caption above the vertical text tabs (e.g. "docker")
-		if ((level || 0) === 0 && tree.title)
-			container.appendChild(E('div', { 'class': 'tabmenu-title' }, [ _(tree.title) ]));
-
 		// Generate tab items for each child
-		var activeName = L.env.dispatchpath[currentLevel + 1];
-		// Detail/alias routes map to their list page tab
-		var tabAliases = {
-			'container': 'containers', 'container_new': 'containers',
-			'image': 'images', 'network': 'networks', 'network_new': 'networks',
-			'volume': 'volumes'
-		};
-		if (activeName && tabAliases[activeName])
-			activeName = tabAliases[activeName];
-
 		for (var i = 0; i < children.length; i++) {
 			var child = children[i];
-			var isActive = (activeName === child.name);
-			var activeClass = isActive ? 'active' : '';
+			var isActive = (L.env.dispatchpath[currentLevel + 2] === child.name);
+			var activeClass = isActive ? ' active' : '';
 			var className = 'tabmenu-item-%s %s'.format(child.name, activeClass);
 
 			var tabItem = E('li', { 'class': className }, [
@@ -467,14 +445,14 @@ return baseclass.extend({
 		}
 
 		// Append tab container to main tab menu element
-		container.appendChild(tabContainer);
-		container.style.display = '';
-		if (container.parentElement)
-			container.parentElement.classList.add('has-tabs');
+		if (container) {
+			container.appendChild(tabContainer);
+			container.style.display = '';
 
-		// Recursively render nested tab menus if there's an active node
-		if (activeNode)
-			this.renderTabMenu(activeNode, url + '/' + activeNode.name, currentLevel);
+			// Recursively render nested tab menus if there's an active node
+			if (activeNode)
+				this.renderTabMenu(activeNode, url + '/' + activeNode.name, currentLevel);
+		}
 
 		return tabContainer;
 	},
