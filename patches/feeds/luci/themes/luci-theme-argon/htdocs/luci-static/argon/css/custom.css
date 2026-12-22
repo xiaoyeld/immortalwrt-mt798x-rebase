@@ -60,13 +60,15 @@
 }
 
 /* Larger summary text in the container table footer (总数 / 运行中 / 已暂停 / 已停止) */
-#cbi-json-container .cbi-section-table tfoot.cbi-section-tfoot td {
+#cbi-json-container .cbi-section-table tfoot.cbi-section-tfoot td,
+#cbi-json-container .cbi-section-table .cbi-section-table-footer td {
   padding-top: 0.8rem;
   padding-bottom: 0.8rem;
   font-size: 0.9375rem;
   line-height: 1.8;
 }
-#cbi-json-container .cbi-section-table tfoot.cbi-section-tfoot td:first-child {
+#cbi-json-container .cbi-section-table tfoot.cbi-section-tfoot td:first-child,
+#cbi-json-container .cbi-section-table .cbi-section-table-footer td:first-child {
   font-size: 1rem;
   font-weight: 600;
 }
@@ -87,4 +89,361 @@
   font-size: 0.8125rem;
   line-height: 1.45;
   resize: vertical;
+}
+
+/* ==========================================================================
+   Adaptive layout: desktop PC / tablet / Android phone
+   Keep the whole LuCI page inside the viewport — nothing clips or overlaps.
+   ========================================================================== */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+img, svg, video, canvas, iframe {
+  max-width: 100%;
+}
+.main,
+.main-right,
+.main-right > #maincontent,
+.main-right > #maincontent > .container,
+#view,
+.cbi-map,
+.cbi-section,
+.cbi-section-node {
+  min-width: 0;
+  max-width: 100%;
+}
+.main-right > #maincontent > .container {
+  width: auto;
+}
+td, th, .td, .th, .cbi-value-field, .cbi-value-title, .cbi-dynlist, p, li, a, label, dd, dt {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+pre, code, samp, kbd {
+  max-width: 100%;
+}
+pre {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+input, select, textarea, button {
+  max-width: 100%;
+}
+.cbi-value-field,
+.cbi-input-text,
+.cbi-input-select,
+.cbi-input-password,
+.cbi-dropdown,
+.cbi-section-create {
+  max-width: 100%;
+}
+
+/* Header: allow actions/status to wrap instead of pushing the page sideways */
+header .fill > .container {
+  flex-wrap: wrap;
+  row-gap: 0.25rem;
+  min-width: 0;
+}
+header .fill .container .flex1 {
+  min-width: 0;
+}
+header .fill .container .flex1 .brand {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+header .fill .container .header-actions,
+header .fill .container .pull-right {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  min-width: 0;
+  max-width: 100%;
+}
+header .fill .container .status {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+/* Alerts / notices / code blocks inside content never overflow */
+#maincontent > .alert-message,
+#maincontent .cbi-section-descr,
+#maincontent .cbi-map-descr,
+#maincontent .cbi-value-description {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+#maincontent .cbi-section > .table,
+#maincontent .cbi-section > .cbi-section-node > .table {
+  max-width: 100%;
+}
+
+/* ---------- Tablet / phone: <= 900px ---------- */
+@media screen and (max-width: 900px) {
+  .main-right > #maincontent > .container {
+    margin: 0 0.75rem 1rem;
+    gap: 0.75rem;
+  }
+  header .fill {
+    padding: 0.55rem 0;
+  }
+
+  /* Docker top action bar: stack output above the text buttons, center both */
+  #cbi-json-prune .cbi-section-table,
+  #cbi-json-prune .cbi-section-table > tbody,
+  #cbi-json-prune .cbi-section-table tr,
+  #cbi-json-prune .cbi-section-table td {
+    display: block;
+    width: 100%;
+  }
+  #cbi-json-prune .cbi-section-table td {
+    padding: 0.65rem 0.5rem;
+    text-align: center;
+  }
+  #cbi-json-prune output {
+    display: block;
+    margin: 0 auto 0.55rem;
+    max-width: 100%;
+  }
+  #cbi-json-prune .dm-action-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-left: 0;
+  }
+
+  /* Docker bottom action bar (create + stop/restart/pause/export/kill) wraps cleanly */
+  #cbi-json-container .cbi-section-create.dm-create-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 0.65rem;
+  }
+
+  /* Docker container table: each container becomes a tidy card, cells stacked */
+  #cbi-json-container .cbi-section-table {
+    display: block;
+    width: 100%;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+  }
+  #cbi-json-container .cbi-section-table > thead,
+  #cbi-json-container .cbi-section-table > tbody,
+  #cbi-json-container .cbi-section-table > tfoot {
+    display: block;
+    width: 100%;
+  }
+  #cbi-json-container .cbi-section-table > thead {
+    display: none;
+  }
+  #cbi-json-container .cbi-section-table tbody tr.cbi-section-table-row {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    width: 100%;
+    margin: 0 0 0.75rem;
+    padding: 0.3rem 0;
+    border: 1px solid var(--border-subtle, #e3e8f0);
+    border-radius: 0.65rem;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  }
+  #cbi-json-container .cbi-section-table tbody tr.cbi-section-table-row > td {
+    display: block;
+    flex: 1 1 100%;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100%;
+    padding: 0.45rem 0.8rem;
+    border-top: 0;
+    text-align: left !important;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+  #cbi-json-container .cbi-section-table tbody tr.cbi-section-table-row > td[data-title]::before {
+    display: block;
+    margin-bottom: 0.15rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-muted, #7c8798);
+  }
+  #cbi-json-container .cbi-section-table tbody tr.cbi-section-table-row.dm-selected {
+    border-color: var(--primary, #3b74d9);
+    box-shadow: 0 0 0 2px rgba(59, 125, 233, 0.18);
+  }
+  #cbi-json-container .cbi-section-table tbody tr.cbi-section-table-row.dm-selected > td:first-child {
+    box-shadow: none;
+  }
+
+  /* Footer summary: centered row that wraps */
+  #cbi-json-container .cbi-section-table tfoot.cbi-section-tfoot,
+  #cbi-json-container .cbi-section-table tfoot.cbi-section-tfoot > tr,
+  #cbi-json-container .cbi-section-table .cbi-section-table-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.25rem 1rem;
+    width: 100%;
+    padding: 0.35rem 0.5rem;
+  }
+  #cbi-json-container .cbi-section-table tfoot.cbi-section-tfoot td,
+  #cbi-json-container .cbi-section-table .cbi-section-table-footer td {
+    display: block;
+    flex: 0 1 auto;
+    width: auto !important;
+    min-width: 0;
+    padding: 0.2rem 0.35rem;
+    border-top: 0;
+    text-align: center !important;
+  }
+  #cbi-json-container .cbi-section-table .cbi-section-table-footer td:empty {
+    display: none;
+  }
+
+  /* Generic tables on other pages: scroll inside their card, never the page */
+  .cbi-section > .table,
+  .cbi-section .cbi-section-node > .table {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  #inspect-output-text {
+    max-width: 100%;
+    height: 8rem;
+  }
+}
+
+/* ---------- Small phones: <= 600px ---------- */
+@media screen and (max-width: 600px) {
+  .main-left {
+    max-width: 82vw;
+  }
+  .main-left.active {
+    width: min(var(--sidebar-width, 15rem), 82vw);
+  }
+  .main-left > .sidenav-header,
+  .main-left > .nav {
+    width: min(var(--sidebar-width, 15rem), 82vw);
+  }
+  .main-right > #maincontent > .container {
+    margin: 0 0.55rem 1rem;
+    gap: 0.65rem;
+  }
+  header .fill > .container {
+    padding-inline: 0.65rem;
+  }
+
+  /* Text action buttons: comfortable touch targets */
+  #cbi-json-prune .dm-action-bar .btn,
+  #cbi-json-container .dm-create-bar .btn {
+    min-height: 2.5rem;
+    padding: 0.55rem 0.9rem;
+    font-size: 0.875rem;
+  }
+
+  /* Generic CBI tables (other LuCI pages): stack each row as a readable card */
+  .cbi-section-table tbody tr.cbi-section-table-row:not(.placeholder) {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    width: 100%;
+    margin-bottom: 0.7rem;
+    padding: 0.2rem 0;
+    border: 1px solid var(--border-subtle, #e3e8f0);
+    border-radius: 0.65rem;
+    overflow: hidden;
+  }
+  .cbi-section-table tbody tr.cbi-section-table-row:not(.placeholder) > .td {
+    display: block;
+    flex: 1 1 100% !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    padding: 0.4rem 0.75rem !important;
+    border-top: 0 !important;
+    text-align: left !important;
+  }
+  .cbi-section-table tbody tr.cbi-section-table-row:not(.placeholder) > .td[data-title]::before {
+    display: block;
+    margin-bottom: 0.15rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-muted, #7c8798);
+  }
+  .cbi-section-table .cbi-section-table-footer,
+  .cbi-section-table tfoot.cbi-section-tfoot > tr {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem 0.75rem;
+  }
+  .cbi-section-table .cbi-section-table-footer > .td,
+  .cbi-section-table tfoot.cbi-section-tfoot td {
+    display: block;
+    flex: 0 1 auto;
+    width: auto !important;
+    border-top: 0;
+    text-align: center !important;
+  }
+  .cbi-section-table .cbi-section-table-footer > .td:empty {
+    display: none;
+  }
+  .cbi-value input[type="text"],
+  .cbi-value input[type="password"],
+  .cbi-value select,
+  .cbi-value textarea {
+    font-size: 1rem;
+  }
+  .cbi-map h2,
+  .cbi-section h3 {
+    font-size: 1.05rem;
+    line-height: 1.35;
+  }
+}
+
+/* ---------- Narrow Android phones: <= 420px ---------- */
+@media screen and (max-width: 420px) {
+  /* Action buttons: even two-column grid so nothing overlaps or overflows */
+  #cbi-json-prune .dm-action-bar,
+  #cbi-json-container .cbi-section-create.dm-create-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  #cbi-json-prune .dm-action-bar .btn,
+  #cbi-json-container .dm-create-bar .btn {
+    flex: 0 0 calc(50% - 0.25rem);
+    max-width: calc(50% - 0.25rem);
+    min-width: 0;
+    padding: 0.55rem 0.5rem;
+    font-size: 0.85rem;
+    white-space: normal;
+    text-align: center;
+    justify-content: center;
+  }
+  #cbi-json-container .cbi-section-create.dm-create-bar > * {
+    max-width: 100%;
+  }
+  #inspect-output-text {
+    height: 7rem;
+    font-size: 0.775rem;
+  }
+  header .fill .container .status span {
+    font-size: 0.625rem;
+    padding: 0.2rem 0.4rem;
+  }
 }
